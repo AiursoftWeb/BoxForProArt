@@ -249,7 +249,7 @@ After=docker.service
 Type=oneshot
 ExecCondition=/usr/bin/systemctl is-active --quiet docker.service
 ExecStart=/usr/bin/docker system prune -a -f
-ExecStart=:/bin/sh -ec 'c=buildx_buildkit_aiur-global-builder0; [ "$(/usr/bin/docker inspect --format "{{.State.Running}}" "$c" 2>/dev/null)" = "true" ] || exit 0; h=$(/usr/bin/docker exec "$c" buildctl debug histories) || exit 0; if echo "$h" | grep -q "^STARTED[[:space:]]"; then exit 0; fi; exec /usr/bin/docker exec "$c" buildctl prune --all --keep-storage 100000'
+ExecStart=-/usr/bin/docker exec buildx_buildkit_aiur-global-builder0 buildctl prune --all --keep-storage 100000
 User=root
 EOF
 

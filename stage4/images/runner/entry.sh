@@ -195,30 +195,13 @@ fi
 # Supplying the existing node updates its durable driver options. The Docker
 # wrapper retains network=host; disabling automatic post-solve GC prevents
 # unrelated builds from deleting local manifests still needed by >1h pushes.
-# Periodic idle pruning is handled by docker-disk-monitor.service.
+# Periodic pruning is handled by docker-disk-monitor.service.
 sudo -H -u gitlab-runner /usr/local/bin/docker buildx create \
     --name "$BUILDER_NAME" --node "$builder_node" \
     --driver docker-container --use \
     --buildkitd-flags '--oci-worker-gc=false' \
     --driver-opt "\"cpuset-cpus=$ci_cpuset\"" \
     --driver-opt cpu-period=100000 --driver-opt cpu-quota=1400000
-# Recreate an existing builder container once when idle if it was started
-# without --oci-worker-gc=false. Removing only the container preserves its
-# named state volume and caches; active builds are never interrupted.
-if /usr/bin/docker container inspect "$builder_container" > /dev/null 2>&1; then
-    builder_args=$(/usr/bin/docker inspect --format '{{join .Args " "}}' "$builder_container")
-    if [[ " $builder_args " != *" --oci-worker-gc=false "* ]]; then
-        if [ "$(/usr/bin/docker inspect --format '{{.State.Running}}' "$builder_container")" != "true" ]; then
-            /usr/bin/docker rm -f "$builder_container"
-        elif builder_histories=$(/usr/bin/docker exec "$builder_container" buildctl debug histories 2>/dev/null) && \
-             ! printf '%s\n' "$builder_histories" | grep -q '^STARTED[[:space:]]'; then
-            echo "Recreating idle shared builder to apply --oci-worker-gc=false..."
-            /usr/bin/docker rm -f "$builder_container"
-        else
-            echo "Warning: shared builder is busy without --oci-worker-gc=false; recreate it when idle."
-        fi
-    fi
-fi
 # Bootstrap does not update an already-created container's resource limits.
 if /usr/bin/docker container inspect "$builder_container" > /dev/null 2>&1; then
     /usr/bin/docker update --cpuset-cpus "$ci_cpuset" \

@@ -10,18 +10,16 @@ log() {
 log "开始执行 APT 元数据清理任务..."
 
 # --- 新增网络检查 ---
-HOSTNAME_TO_CHECK="archive.ubuntu.com"
-log "正在检查网络连接: $HOSTNAME_TO_CHECK..."
+UPSTREAM_CHECK_URL="http://ftp.sjtu.edu.cn/ubuntu/"
+log "正在检查上游 HTTP 连通性: $UPSTREAM_CHECK_URL..."
 
-# 使用 ping 命令检查网络连通性
-# -c 1: 只发送1个ICMP数据包
-# -W 5: 设置超时时间为5秒
-if ! ping -c 1 -W 5 "$HOSTNAME_TO_CHECK" > /dev/null 2>&1; then
-    log "错误: 无法连接到 $HOSTNAME_TO_CHECK。请检查网络连接。"
+# 使用 curl HEAD 检查上游 HTTP 是否真正可响应（避免 ICMP 可通但 HTTP 卡死时误删缓存）
+if ! curl -fsSI --connect-timeout 5 --max-time 10 "$UPSTREAM_CHECK_URL" > /dev/null 2>&1; then
+    log "错误: 无法通过 HTTP 连接到 $UPSTREAM_CHECK_URL。请检查上游或网络连接。"
     log "清理任务已取消。"
     exit 1
 else
-    log "网络连接正常，继续执行清理。"
+    log "上游 HTTP 连接正常，继续执行清理。"
 fi
 # --- 网络检查结束 ---
 

@@ -25,11 +25,10 @@ services:
     image: hub.aiursoft.com/clickhouse/clickhouse-server:latest
     environment:
       - CLICKHOUSE_USER=default
-      - CLICKHOUSE_PASSWORD=123456
+      - CLICKHOUSE_PASSWORD={{CLICKHOUSE_PASSWORD}}
       - CLICKHOUSE_TELEMETRY_OPT_OUT=1 
       - CLICKHOUSE_DO_NOT_CHECK_UPDATES=1
     networks:
-      - proxy_app
       - clickhouse_net
     volumes:
       - click-house-data:/var/lib/clickhouse

@@ -11,7 +11,7 @@ services:
       - CLICKHOUSE_URL=http://clickhouse_clickhouse:8123
       - CLICKHOUSE_DATABASE=GitLabMetrics
       - CLICKHOUSE_USER=default
-      - CLICKHOUSE_PASSWORD=123456
+      - CLICKHOUSE_PASSWORD={{CLICKHOUSE_PASSWORD}}
     networks:
       - clickhouse_net
       - proxy_app

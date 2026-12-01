@@ -22,7 +22,7 @@ COPY main.py /app/main.py
 ENV LOG_FILE=/data/caddy/logs/web.log \
     CLICKHOUSE_URL=http://clickhouse:8123 \
     CLICKHOUSE_USER=default \
-    CLICKHOUSE_PASSWORD=123456 \
+    CLICKHOUSE_PASSWORD="" \
     CLICKHOUSE_DATABASE=logs \
     CLICKHOUSE_TABLE=caddy_requests \
     BATCH_SIZE=1000 \

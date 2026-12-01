@@ -10,7 +10,7 @@ services:
       CLICKHOUSE_PORT: "8123"
       CLICKHOUSE_PROTOCOL: "http"
       CLICKHOUSE_USER: "default"
-      CLICKHOUSE_PASSWORD: "123456"
+      CLICKHOUSE_PASSWORD: "{{CLICKHOUSE_PASSWORD}}"
       CLICKHOUSE_DATABASE: "home_assistant"
       CLICKHOUSE_SAMPLE_TABLE: "power_samples"
       CLICKHOUSE_CATALOG_TABLE: "power_device_catalog"

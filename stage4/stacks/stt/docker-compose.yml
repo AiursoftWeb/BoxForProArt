@@ -33,9 +33,19 @@ services:
       - ASR_WHISPERX_TOKEN={{ASR_WHISPERX_TOKEN}}
       - WHISPERX_MODEL=large-v3
       - WHISPERX_DEVICE=cuda
-      - WHISPERX_COMPUTE_TYPE=float16
-      # Keep the configured ASR model resident on host GPU 0.
+      - WHISPERX_COMPUTE_TYPE=int8_float16
+      # Keep the configured ASR model resident on host GPU 0 with bounded peak VRAM.
       - WHISPERX_PRELOAD=true
+      - WHISPERX_BEAM_SIZE=1
+      - WHISPERX_BEST_OF=1
+      - WHISPERX_VAD_FILTER=true
+      - WHISPERX_CONDITION_ON_PREVIOUS_TEXT=false
+      - WHISPERX_CPU_FALLBACK=true
+      - WHISPERX_CPU_COMPUTE_TYPE=int8
+      - WHISPERX_CPU_THREADS=4
+      # Cap CTranslate2 CUDA caching pool to 64 MiB so GPU 0 stays safe alongside vLLM.
+      - CT2_CUDA_ALLOCATOR=cub_caching
+      - CT2_CUDA_CACHING_ALLOCATOR_CONFIG=4,3,12,67108864
       - NVIDIA_VISIBLE_DEVICES=0
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility
       - CUDA_VISIBLE_DEVICES=0

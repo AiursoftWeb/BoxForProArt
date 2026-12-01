@@ -3,7 +3,8 @@
 The AI stack serves text and single-image chat with `orcarouter/Qwen3.8-27B-Uncensored-FP8`
 and the `z-lab/Qwen3.8-27B-DFlash2` speculative draft. Ollama continues
 serving `bge-m3` on GPU 1 alongside IndexTTS. The STT stack keeps its
-FP16 `large-v3` ASR model resident on GPU 0.
+`int8_float16` `large-v3` ASR model resident on GPU 0 (with bounded peak settings
+and automatic CPU `int8` fallback on CUDA errors).
 
 The vLLM endpoint is internal: `http://vllm-server:8000/v1`, model
 `home-chat`. It has no published host port. Configure the existing

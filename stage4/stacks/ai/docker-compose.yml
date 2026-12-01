@@ -217,32 +217,6 @@ services:
         order: stop-first
         delay: 60s
 
-  code-runner:
-    image: hub.aiursoft.com/aiursoft/cpprunner
-    volumes:
-      - code-runner-aspnet-data:/data/.aspnet
-      - /var/run/docker.sock:/var/run/docker.sock
-      - /tmp:/tmp
-    environment:
-      - DockerImageSettings__Prefix=hub.aiursoft.com
-      - DockerImageSettings__RequireAuthentication=true
-      - DockerImageSettings__Username={{DOCKERHUB_USERNAME}}
-      - DockerImageSettings__Password={{DOCKERHUB_PASSWORD}}
-    networks:
-      - internal
-    stop_grace_period: 20s
-    deploy:
-      labels:
-        shepherd.autoupdate: "true"
-      replicas: 2
-      resources:
-        limits:
-          cpus: '4.0'
-          memory: 4G
-      update_config:
-        order: start-first
-        delay: 5s
-
   codex-proxy:
     image: hub.aiursoft.com/aiursoft/internalimages/codexproxy:latest
     volumes:
@@ -390,12 +364,6 @@ volumes:
       type: none
       o: bind
       device: /swarm-vol/ssd/ai/ollama/data
-  code-runner-aspnet-data:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /swarm-vol/ssd/ai/code-runner/aspnet
   open-webui-data:
     driver: local
     driver_opts:

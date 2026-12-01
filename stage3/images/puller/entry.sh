@@ -264,7 +264,6 @@ images=(
     "ghcr.io/immich-app/immich-server:release"
     "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0"
     "ghcr.io/nextcloud-releases/aio-talk"
-    "ghcr.io/open-webui/mcpo:main"
     "ghcr.io/open-webui/open-webui:main"
     "ghcr.io/open-webui/open-terminal"
     "ghcr.io/thomiceli/opengist"

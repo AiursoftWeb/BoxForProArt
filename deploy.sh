@@ -694,6 +694,13 @@ prepare_business_stacks() {
     sudo cp ./stage4/stacks/clickhouse/config_override.xml /swarm-vol/ssd/click-house/config_override.xml || true
     judge "Copying ClickHouse config override file"
 
+    # /swarm-vol/ssd/grafana-data/grafana-config/provisioning/datasources/clickhouse.yaml
+    print_ok "Copying Grafana ClickHouse datasource provisioning file..."
+    sudo mkdir -p /swarm-vol/ssd/grafana-data/grafana-config/provisioning/datasources
+    sudo cp ./stage4/stacks/grafana/clickhouse.yaml /swarm-vol/ssd/grafana-data/grafana-config/provisioning/datasources/clickhouse.yaml
+    sudo chmod 644 /swarm-vol/ssd/grafana-data/grafana-config/provisioning/datasources/clickhouse.yaml
+    judge "Copying Grafana ClickHouse datasource provisioning file"
+
     print_ok "Deploying business stacks..."
     service_count=$(sudo docker service ls --format '{{.Name}}' | wc -l | awk '{print $1}')
 }

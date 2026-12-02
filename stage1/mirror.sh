@@ -64,7 +64,7 @@ mirror_image "aiursoft/baget"
 
 # The tag need to be updated regularly.
 echo "Mirroring GoAuthentik server..."
-mirror_image "ghcr.io/goauthentik/server:2026.8.5"
+mirror_image "ghcr.io/goauthentik/server:2026.8.7"
 
 echo "Mirroring npm Verdaccio..."
 mirror_image "verdaccio/verdaccio:6"

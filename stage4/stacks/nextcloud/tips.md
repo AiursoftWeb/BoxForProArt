@@ -34,7 +34,7 @@ sudo mysqldump --single-transaction -h localhost -u root --password=gu********_n
 ## Restore DB
 
 cd ~
-sudo docker exec -i DB_CONTAINER_ID sh -c 'exec mysql   -u root -p"root_dbpassword" nextcloud' < ./temp.bak
+sudo docker exec -i DB_CONTAINER_ID sh -c 'exec mysql   -u root -p"$NEXTCLOUD_DB_ROOT_PASSWORD" nextcloud' < ./temp.bak
 
 ## Test OCC
 

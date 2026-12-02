@@ -28,6 +28,7 @@ services:
       - GF_AUTH_OAUTH_AUTO_LOGIN=true
       - GF_PLUGINS_PLUGIN_ADMIN_ENABLED=true
       - GF_INSTALL_PLUGINS=grafana-clickhouse-datasource
+      - CLICKHOUSE_PASSWORD={{CLICKHOUSE_PASSWORD}}
     networks:
       - proxy_app
       - clickhouse_net

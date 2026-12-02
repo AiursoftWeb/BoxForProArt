@@ -18,7 +18,7 @@ services:
       - TZ=UTC
       - MYSQL_DATABASE=nextcloud
       - MYSQL_USER=nextcloud
-      - MYSQL_PASSWORD=dbpassword
+      - MYSQL_PASSWORD={{NEXTCLOUD_DB_PASSWORD}}
       - MYSQL_HOST=nextclouddb
       - REDIS_HOST=redis
       - NEXTCLOUD_DATA_DIR=/mnt/data
@@ -106,8 +106,8 @@ services:
     volumes:
       - nextcloud-db:/var/lib/mysql
     environment:
-      - MYSQL_ROOT_PASSWORD=root_dbpassword
-      - MYSQL_PASSWORD=dbpassword
+      - MYSQL_ROOT_PASSWORD={{NEXTCLOUD_DB_ROOT_PASSWORD}}
+      - MYSQL_PASSWORD={{NEXTCLOUD_DB_PASSWORD}}
       - MYSQL_DATABASE=nextcloud
       - MYSQL_USER=nextcloud
     stop_grace_period: 60s

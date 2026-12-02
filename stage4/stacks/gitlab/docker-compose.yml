@@ -60,7 +60,7 @@ services:
               response_type: 'code',
               issuer: 'https://auth.aiursoft.com/application/o/gitlab/',
               discovery: true,
-              client_auth_method: 'query',
+              client_auth_method: 'basic',
               uid_field: 'preferred_username',
               send_scope_to_token_endpoint: 'true',
               pkce: true,
@@ -99,7 +99,7 @@ services:
         gitlab_rails['smtp_authentication'] = "login"
         gitlab_rails['smtp_enable_starttls_auto'] = true
         gitlab_rails['smtp_tls'] = false
-        gitlab_rails['smtp_openssl_verify_mode'] = 'none'
+        gitlab_rails['smtp_openssl_verify_mode'] = 'peer'
         gitlab_rails['gitlab_email_from'] = 'service@aiursoft.com'
         gitlab_rails['gitlab_email_reply_to'] = 'service@aiursoft.com'
         postgresql['max_service_checks'] = 240

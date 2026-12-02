@@ -63,6 +63,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
       dconf-cli \
       fontconfig \
       fonts-noto-cjk \
+      fonts-noto-core \
       gsettings-desktop-schemas \
       netplan.io \
       unattended-upgrades \
@@ -130,9 +131,13 @@ RUN set -eu; \
     test -x /opt/google/chrome/chrome; \
     google-chrome --version
 
-# Watermark rendering tests need Latin and CJK glyphs at this standard path.
+# Watermark rendering tests need CJK and full Noto Core script glyphs at standard paths.
 RUN test -r /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc && \
-    fc-scan --format '%{family}\n' /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
+    test -r /usr/share/fonts/truetype/noto/NotoSans-Regular.ttf && \
+    test -r /usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf && \
+    test -r /usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf && \
+    test -r /usr/share/fonts/truetype/noto/NotoSansThai-Regular.ttf && \
+    fc-scan --format '%{family}\n' /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc /usr/share/fonts/truetype/noto/NotoSans-Regular.ttf
 
 # Fail the image build if headless GTK tests cannot start a display/session.
 RUN dbus-run-session -- xvfb-run -a env GDK_BACKEND=x11 python3 -c \

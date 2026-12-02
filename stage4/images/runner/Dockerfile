@@ -52,6 +52,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
       iputils-ping \
       net-tools \
       git \
+      openssh-client \
       gjs \
       jq \
       ripgrep \

@@ -2,7 +2,7 @@ version: '3.9'
 
 services:
   app:
-    image: hub.aiursoft.com/aiursoft/internalimages/swarm-watchdog:latest
+    image: hub.aiursoft.com/aiursoft/swarm-watchdog:latest
     environment:
       - NODE_NAME=proart
       - ALERTCENTER_URL=https://alertcenter.aiursoft.com

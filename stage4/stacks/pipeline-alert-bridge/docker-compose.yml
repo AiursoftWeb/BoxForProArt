@@ -9,6 +9,8 @@ services:
       - GITLAB_GROUPS=aiursoft
       - GITLAB_ACCESS_TOKEN={{PIPELINE_BRIDGE_GITLAB_TOKEN}}
       - ALERTCENTER_API_KEY={{PIPELINE_BRIDGE_ALERTCENTER_KEY}}
+      - PIPELINE_REFERENCE_URL=https://worknote.aiursoft.com/AlertRunbooks/GitLabPipelineFailing.html
+      - NINJA_REFERENCE_URL=https://worknote.aiursoft.com/AlertRunbooks/NugetNinjaComplianceStalled.html
     volumes:
       - credentials:/data
     networks:

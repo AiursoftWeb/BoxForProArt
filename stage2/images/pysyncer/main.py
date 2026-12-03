@@ -186,7 +186,16 @@ def transform(rec):
 
 
 async def flusher(queue):
-    client = create_ch_client()
+    client = None
+    while not stop_event.is_set():
+        try:
+            client = create_ch_client()
+            break
+        except Exception as e:
+            logger.warning("ClickHouse client not ready in flusher (%s), retrying in 5s...", type(e).__name__)
+            await asyncio.sleep(5)
+    if client is None:
+        return
     batch, batch_start = [], time.time()
     while not stop_event.is_set():
         try:
@@ -215,8 +224,22 @@ async def flusher(queue):
 
 
 async def reader(queue):
-    last_ts = get_last_timestamp()
+    last_ts = 0.0
+    while not stop_event.is_set():
+        try:
+            last_ts = get_last_timestamp()
+            break
+        except Exception as e:
+            logger.warning("ClickHouse not ready for last_ts (%s), retrying in 5s...", type(e).__name__)
+            await asyncio.sleep(5)
+    if stop_event.is_set():
+        return
     logger.info("Starting reader loop")
+    while not stop_event.is_set() and not os.path.exists(LOG_FILE):
+        logger.warning("Log file %s not found yet, waiting 2s...", LOG_FILE)
+        await asyncio.sleep(2)
+    if stop_event.is_set():
+        return
     start_offset = find_start_offset(LOG_FILE, last_ts)
     f = open(LOG_FILE, 'r', encoding='utf-8', errors='ignore')
     inode = os.fstat(f.fileno()).st_ino
@@ -271,7 +294,15 @@ async def _run():
 def main():
     signal.signal(signal.SIGTERM, handle_signal)
     signal.signal(signal.SIGINT, handle_signal)
-    ensure_schema()
+    while not stop_event.is_set():
+        try:
+            ensure_schema()
+            break
+        except Exception as e:
+            logger.warning("ClickHouse not ready (%s), retrying in 5s...", type(e).__name__)
+            stop_event.wait(5)
+    if stop_event.is_set():
+        return
     logger.info("Schema ready, starting log sync")
     asyncio.run(_run())
 

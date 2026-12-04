@@ -249,6 +249,7 @@ images=(
     "docker:dind-rootless"
     "dockurr/windows"
     "dperson/samba"
+    "eceasy/cli-proxy-api"
     "edgeneko/neko-image-gallery:edge-cpu"
     "edgeneko/neko-image-gallery:edge-cuda"
     "elasticsearch:8.11.3"

@@ -6,6 +6,7 @@ interval=${CHECK_INTERVAL_SECONDS:-1800}
 high=${HIGH_WATERMARK_BYTES:-107374182400}
 low=${LOW_WATERMARK_BYTES:-85899345920}
 request=
+sleep_pid=
 
 for value in "$interval" "$high" "$low"; do
     case "$value" in
@@ -18,6 +19,9 @@ if [ "$interval" -eq 0 ] || [ "$low" -ge "$high" ]; then
 fi
 
 cleanup_request() {
+    if [ -n "$sleep_pid" ]; then
+        kill "$sleep_pid" 2>/dev/null || true
+    fi
     if [ -n "$request" ]; then
         rm -f -- "$request"
     fi
@@ -29,9 +33,9 @@ trap 'exit 143' TERM
 # A local bind volume needs one cleaner per Swarm node. The lock also prevents
 # overlapping cleaners during service replacement or a manual invocation.
 exec 7>"$root/.cleaner.lock"
-if ! flock -n -x 7; then
-    echo "Another runner cleaner owns this node; exiting"
-    exit 0
+if ! flock -w 65 -x 7; then
+    echo "Another runner cleaner still owns this node after 65s; exiting" >&2
+    exit 1
 fi
 
 # Recover from an interrupted cleaner. A waiting runner can then accept jobs.
@@ -78,5 +82,8 @@ while :; do
             echo "Runner data remains above target ($used bytes); no more managed directories to clean" >&2
         fi
     fi
-    sleep "$interval"
+    sleep "$interval" &
+    sleep_pid=$!
+    wait "$sleep_pid"
+    sleep_pid=
 done

@@ -9,6 +9,8 @@ services:
       - s360-files:/data/files
       - s360-aspnet:/data/.aspnet
     environment:
+      - ASPNETCORE_SHUTDOWNTIMEOUTSECONDS=50
+      - DOTNET_SHUTDOWNTIMEOUTSECONDS=50
       - ConnectionStrings__DefaultConnection=Server=db;Database=s360;Uid=s360;Pwd={{S360_MYSQL_PASSWORD}};
       - ConnectionStrings__DbType=MySql
       - Storage__Path=/data/files

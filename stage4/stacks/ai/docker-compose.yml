@@ -160,6 +160,8 @@ services:
       - ollama-gateway-aspnet:/data/.aspnet/
       - ollama-gateway-files:/data/files
     environment:
+      - ASPNETCORE_SHUTDOWNTIMEOUTSECONDS=110
+      - DOTNET_SHUTDOWNTIMEOUTSECONDS=110
       - ConnectionStrings__DefaultConnection=Server=ollama-gateway-db;Database=ollama_gateway;Uid=ollama_gateway;Pwd=<ollama_gateway_password>;
       - ConnectionStrings__DbType=MySql
       - Storage__Path=/data/files
@@ -181,7 +183,8 @@ services:
       - proxy_app
       - internal
       - clickhouse_net
-    stop_grace_period: 20s
+    # Allow active LLM SSE/HTTP streams up to 110s to finish cleanly after the new replica starts.
+    stop_grace_period: 120s
     deploy:
       labels:
         shepherd.autoupdate: "true"

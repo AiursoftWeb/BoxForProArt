@@ -8,6 +8,8 @@ services:
     volumes:
       - nupkg-data:/data
     environment:
+      - ASPNETCORE_SHUTDOWNTIMEOUTSECONDS=50
+      - DOTNET_SHUTDOWNTIMEOUTSECONDS=50
       - ConnectionStrings__DefaultConnection=Server=db;Database=nupkg;Uid=nupkg;Pwd=<nupkg_password>;
       - ConnectionStrings__DbType=MySql
       - Storage__Path=/data/files

@@ -8,6 +8,8 @@ services:
     volumes:
       - esrpsign-data:/data
     environment:
+      - ASPNETCORE_SHUTDOWNTIMEOUTSECONDS=50
+      - DOTNET_SHUTDOWNTIMEOUTSECONDS=50
       - ConnectionStrings__DbType=MySql
       - ConnectionStrings__DefaultConnection=Server=db;Database=esrpsign;Uid=esrpsign;Pwd=<esrpsign_password>;
       - Storage__Path=/data/files

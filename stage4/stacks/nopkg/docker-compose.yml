@@ -8,6 +8,8 @@ services:
     volumes:
       - nopkg-data:/data
     environment:
+      - ASPNETCORE_SHUTDOWNTIMEOUTSECONDS=50
+      - DOTNET_SHUTDOWNTIMEOUTSECONDS=50
       - ConnectionStrings__DefaultConnection=Server=db;Database=nopkg;Uid=nopkg;Pwd={{NOPKG_DB_PASSWORD}};
       - ConnectionStrings__DbType=MySql
       - Storage__Path=/data/files

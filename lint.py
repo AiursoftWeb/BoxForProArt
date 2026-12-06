@@ -255,9 +255,10 @@ def validate_service(name: str, conf: dict):
             errors.append('deploy.update_config.delay must be a nonnegative duration')
 
     if stateless:
-        # 无状态服务规范
-        if conf.get('stop_grace_period') != '20s':
-            errors.append("stop_grace_period 应为 '20s'")
+        # 无状态服务规范（长流式网关允许延长排水窗口至 120s）
+        stop_grace_period = parse_duration_seconds(conf.get('stop_grace_period'))
+        if stop_grace_period is None or not (20 <= stop_grace_period <= 120):
+            errors.append("stop_grace_period 应介于 '20s' 到 '120s' 之间")
         if upd.get('order') != 'start-first':
             errors.append("deploy.update_config.order 应为 'start-first'")
     else:

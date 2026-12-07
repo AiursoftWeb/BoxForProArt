@@ -100,17 +100,19 @@ The GitLab stack runs AgentBot with Copilot CLI and the company OllamaGateway
 provider at `https://ollama.aiursoft.com/v1`. Set `AGENT_BOT_API_KEY` in the
 private deployment environment to the bot's Gateway API key.
 
-The stack selects the virtual model `aiursoft-codex:latest`. Manage its physical
+The stack selects the virtual model `aiursoft-super:latest`. Manage its physical
 model mapping in OllamaGateway so model replacements do not require changing
 AgentBot or this deployment. The declared client settings are:
 
 | Setting | Value |
 | --- | --- |
 | Engine | `Copilot` |
-| Reasoning effort | `xhigh` |
+| Reasoning effort | `high` |
 | Wire API | `responses` |
-| Maximum prompt tokens | `922000` |
-| Maximum output tokens | `128000` |
+| Transport | `http` |
+| Vision | `true` |
+| Maximum prompt tokens | `491520` |
+| Maximum output tokens | `32768` |
 | Copilot offline mode | `true` |
 
 AgentBot passes its configured endpoint, API key and virtual model to Copilot's

@@ -1,0 +1,36 @@
+version: '3.9'
+
+services:
+  app:
+    image: hub.aiursoft.com/aiursoft/pysyncer:latest
+    environment:
+      - CLICKHOUSE_URL=http://clickhouse_clickhouse:8123
+      - CLICKHOUSE_PASSWORD={{CLICKHOUSE_PASSWORD}}
+    volumes:
+      - sites-data:/data:ro
+    networks:
+      - clickhouse_net
+    stop_grace_period: 60s
+    deploy:
+      replicas: 1
+      labels:
+        shepherd.autoupdate: "true"
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+      update_config:
+        order: stop-first
+        delay: 60s
+
+volumes:
+  sites-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /swarm-vol/ssd/sites-data
+
+networks:
+  clickhouse_net:
+    external: true

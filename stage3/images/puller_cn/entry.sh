@@ -319,6 +319,7 @@ internal_images=(
     "aiursoft/folderagent:latest"
     "aiursoft/musicexam:latest"
     "aiursoft/shepherd-140fixed:latest"
+    "aiursoft/pysyncer:latest"
     "aiursoft/swarm-watchdog:latest"
     "aiursoft/tracer:latest"
     "aiursoft/wechatexam:latest"

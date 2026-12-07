@@ -594,9 +594,6 @@ stage2() {
     print_ok "Building local caddy..."
     sudo docker build ./stage2/images/sites    -t localhost:8080/box_starting/local_sites:latest
     sudo docker push localhost:8080/box_starting/local_sites:latest
-    print_ok "Building local pysyncer..."
-    sudo docker build ./stage2/images/pysyncer    -t localhost:8080/box_starting/local_pysyncer:latest
-    sudo docker push localhost:8080/box_starting/local_pysyncer:latest
 
     print_ok "Cleaning old docker-compose.yml..."
     rm -f ./stage2/stacks/incoming/docker-compose.yml

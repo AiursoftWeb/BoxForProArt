@@ -107,6 +107,8 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
       libnautilus-extension-dev \
       libpcap-dev \
       libvulkan-dev \
+      clang \
+      lld \
       libclang-dev \
       libclang-21-dev \
       cmake \
@@ -149,6 +151,20 @@ RUN grub-script-check --version
 
 # Secure Boot source tests sign real EFI fixtures and verify their signatures.
 RUN sbsign --version && sbverify --version
+
+# UEFI helper builds (e.g. anduinos-grub bootnext{x64,aa64}.efi) cross-compile
+# freestanding PE/COFF EFI binaries for x86_64 and aarch64 using clang + lld.
+RUN set -eu; \
+    clang --version; \
+    lld-link --version; \
+    smoke_dir="$(mktemp -d)"; \
+    printf 'unsigned long long efi_main(void *h, void *st) { (void)h; (void)st; return 0; }\n' > "$smoke_dir/stub.c"; \
+    clang -target x86_64-unknown-windows -ffreestanding -fno-stack-protector -fshort-wchar -mno-red-zone -mno-stack-arg-probe -O2 -c "$smoke_dir/stub.c" -o "$smoke_dir/x64.o"; \
+    lld-link /subsystem:efi_application /entry:efi_main /nodefaultlib /nxcompat /Brepro /out:"$smoke_dir/x64.efi" "$smoke_dir/x64.o"; \
+    clang -target aarch64-unknown-windows -ffreestanding -fno-stack-protector -fshort-wchar -mno-stack-arg-probe -O2 -c "$smoke_dir/stub.c" -o "$smoke_dir/aa64.o"; \
+    lld-link /subsystem:efi_application /entry:efi_main /nodefaultlib /nxcompat /Brepro /out:"$smoke_dir/aa64.efi" "$smoke_dir/aa64.o"; \
+    test -s "$smoke_dir/x64.efi" && test -s "$smoke_dir/aa64.efi"; \
+    rm -rf "$smoke_dir"
 
 # ARM64 cross-compilation toolchain for Rust/GTK applications
 # No libclang*-arm64 packages here — they conflict with the AMD64 versions

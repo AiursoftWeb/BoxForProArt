@@ -248,11 +248,13 @@ services:
     environment:
       # Resolve the physical coding model in OllamaGateway, not in this deployment.
       - AgentBot__Engine=Copilot
-      - AgentBot__Model=aiursoft-codex:latest
-      - AgentBot__ReasoningEffort=xhigh
-      - COPILOT_PROVIDER_MAX_PROMPT_TOKENS=922000
-      - COPILOT_PROVIDER_MAX_OUTPUT_TOKENS=128000
+      - AgentBot__Model=aiursoft-super:latest
+      - AgentBot__ReasoningEffort=high
+      - COPILOT_PROVIDER_MAX_PROMPT_TOKENS=491520
+      - COPILOT_PROVIDER_MAX_OUTPUT_TOKENS=32768
       - COPILOT_PROVIDER_WIRE_API=responses
+      - COPILOT_PROVIDER_TRANSPORT=http
+      - COPILOT_PROVIDER_VISION=true
       - COPILOT_OFFLINE=true
       - BOT_REPLY_LANGUAGE=zh
       - AgentBot__ApiKey={{AGENT_BOT_API_KEY}}

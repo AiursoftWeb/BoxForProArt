@@ -1,0 +1,87 @@
+version: "3.9"
+
+services:
+  app:
+    depends_on:
+      - db
+    image: hub.aiursoft.com/aiursoft/lighthappier:latest
+    volumes:
+      - lighthappier-data:/data
+    environment:
+      - ASPNETCORE_SHUTDOWNTIMEOUTSECONDS=50
+      - DOTNET_SHUTDOWNTIMEOUTSECONDS=50
+      - ConnectionStrings__DbType=MySql
+      - ConnectionStrings__DefaultConnection=Server=db;Database=lighthappier;Uid=lighthappier;Pwd=<lighthappier_password>;
+      - Storage__Path=/data/files
+      - Happier__ServerUrl=http://happier_relay:3005
+      - AppSettings__AuthProvider=OIDC
+      - AppSettings__PersistsSignIn=true
+      - AppSettings__OIDC__Authority=https://auth.aiursoft.com/application/o/lighthappier
+      - AppSettings__OIDC__ClientId={{LIGHTHAPPIER_CLIENT_ID}}
+      - AppSettings__OIDC__ClientSecret={{LIGHTHAPPIER_CLIENT_SECRET}}
+      - AppSettings__Local__AllowRegister=false
+      - Logging__Clickhouse__Enabled=true
+      - Logging__Clickhouse__ConnectionString=Host=clickhouse;User=default;Password={{CLICKHOUSE_PASSWORD}};Database=AspNetCoreLogs
+      - Logging__Clickhouse__TableName=LightHappierLogs
+    networks:
+      - proxy_app
+      - internal
+      - clickhouse_net
+    stop_grace_period: 60s
+    deploy:
+      labels:
+        shepherd.autoupdate: "true"
+      replicas: 1
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+      update_config:
+        order: stop-first
+        delay: 5s
+
+  db:
+    image: hub.aiursoft.com/mysql:9.7.0
+    command: --skip-log-bin
+    volumes:
+      - lighthappier-db:/var/lib/mysql
+    environment:
+      - MYSQL_RANDOM_ROOT_PASSWORD=true
+      - MYSQL_DATABASE=lighthappier
+      - MYSQL_USER=lighthappier
+      - MYSQL_PASSWORD=<lighthappier_password>
+    networks:
+      - internal
+    stop_grace_period: 60s
+    deploy:
+      labels:
+        shepherd.autoupdate: "true"
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+      update_config:
+        order: stop-first
+        delay: 60s
+
+volumes:
+  lighthappier-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /swarm-vol/ssd/lighthappier-data/data
+  lighthappier-db:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /swarm-vol/ssd/lighthappier-data/mysql
+
+networks:
+  proxy_app:
+    external: true
+  clickhouse_net:
+    external: true
+  internal:
+    driver: overlay

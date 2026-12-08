@@ -342,13 +342,24 @@ services:
 
   open-terminal:
     image: hub.aiursoft.com/ghcr.io/open-webui/open-terminal:latest
+    # Factory-reset the ephemeral sandbox every 300 minutes by exiting cleanly so Swarm recreates a fresh container.
+    entrypoint:
+      - /usr/bin/tini
+      - --
+      - /usr/bin/timeout
+      - --signal=TERM
+      - --kill-after=30s
+      - 300m
+      - /app/entrypoint.sh
+    command:
+      - run
     environment:
       - OPEN_TERMINAL_API_KEY={{OPEN_TERMINAL_API_KEY}}
-    volumes:
-      - open-terminal-data:/home/user
+      - OPEN_TERMINAL_MULTI_USER=true
+      - 'OPEN_TERMINAL_INFO=Note: This terminal workspace is a temporary file-processing sandbox (for inspecting or converting uploaded ZIP, PDF, Excel, and other files) and is automatically factory-reset every 300 minutes (5 hours). Remind users to download generated deliverables promptly and not use this workspace for persistent development or storage.'
     networks:
       - terminal
-    stop_grace_period: 60s
+    stop_grace_period: 20s
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8000/health"]
       interval: 30s
@@ -356,17 +367,18 @@ services:
       retries: 5
       start_period: 60s
     deploy:
+      labels:
+        shepherd.autoupdate: "true"
       resources:
         limits:
           cpus: '4.0'
           memory: 8G
       update_config:
-        order: stop-first
-        delay: 60s
+        order: start-first
+        delay: 5s
       restart_policy:
         condition: any
         delay: 5s
-        max_attempts: 3
 
   open-webui:
     depends_on:
@@ -467,12 +479,6 @@ volumes:
       type: none
       o: bind
       device: /swarm-vol/ssd/ai/open-webui/data
-  open-terminal-data:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /swarm-vol/ssd/ai/open-terminal/home
   ollama-gateway-files:
     driver: local
     driver_opts:

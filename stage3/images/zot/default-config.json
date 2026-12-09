@@ -7,11 +7,11 @@
 		"gcInterval": "72h",
 		"retention": {
 			"dryRun": false,
-			"delay": "0h",
+			"delay": "24h",
 			"policies": [
 				{
 					"repositories": ["**"],
-					"deleteReferrers": true,
+					"deleteReferrers": false,
 					"deleteUntagged": true,
 					"keepTags": [
 						{

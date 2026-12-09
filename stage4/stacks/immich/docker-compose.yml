@@ -105,7 +105,7 @@ services:
       - RankingOidc__ClientId=photoranking
       - RankingOidc__ClientSecret={{RANKING_OIDC_CLIENT_SECRET}}
       - Summary__Endpoint=https://ollama.aiursoft.com/api/chat
-      - Summary__Model=aiursoft-localization:latest
+      - Summary__Model=aiursoft-background-jobs:latest
       - Summary__ApiKey={{PHOTORANKING_AI_TOKEN}}
       - Tts__Endpoint=https://tts.aiursoft.com/api/tts
       - Tts__Model=broadcasting

@@ -286,11 +286,22 @@ services:
             - "$${CLI_PROXY_API_KEY}"
         routing:
           strategy: "round-robin"
+          cooldown:
+            disable-cooling: true
+            save-cooldown-status: false
+            transient-error-cooldown-seconds: -1
           retry:
             request-retry: 3
             max-retry-interval: 30
         oauth:
           auth-dir: "/data/auths"
+          request-scoped-errors:
+            antigravity:
+              - status: 404
+                match:
+                  - "Requested entity was not found"
+                  - "NOT_FOUND"
+                action: "continue"
           providers:
             antigravity:
               antigravity-credits: true

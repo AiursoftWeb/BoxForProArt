@@ -22,6 +22,7 @@ RUN set -eux; \
     printf 'anduin ALL=(ALL) NOPASSWD:ALL\n' > /etc/sudoers.d/anduin; \
     chmod 0440 /etc/sudoers.d/anduin; \
     install -d /opt/worker-home /home/anduin; \
+    install -d -m 0750 -o anduin -g anduin /data; \
     cp -a /etc/skel/. /opt/worker-home/; \
     cp -a /home/gitlab-runner/.cargo /home/gitlab-runner/.rustup /opt/worker-home/; \
     cp -a /root/.dotnet /opt/worker-home/; \

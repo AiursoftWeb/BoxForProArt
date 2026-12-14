@@ -1,8 +1,8 @@
 FROM localhost:8080/box_starting/local_runner:latest
 
-ARG HAPPIER_VERSION=0.2.21
-ARG CODEX_VERSION=0.170.0
-ARG COPILOT_VERSION=1.0.116
+ARG HAPPIER_VERSION=0.2.27
+ARG CODEX_VERSION=0.177.4
+ARG COPILOT_VERSION=1.0.125
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends nodejs tini openssh-client && \
     rm -rf /var/lib/apt/lists/* && \

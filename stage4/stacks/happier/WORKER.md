@@ -26,7 +26,7 @@ selects which stacks to deploy.
 
 Images are built and pushed to the existing bootstrap registry; the public image
 puller needs no new image entry. Worker inherits runner, and installs pinned
-stable npm releases (`@happier-dev/cli` 0.2.21 and `@openai/codex` 0.170.0) while
+stable npm releases (`@happier-dev/cli` 0.2.27, `@openai/codex` 0.177.4, and `@github/copilot` 1.0.125) while
 building, using runner's npm registry configuration. No packages are downloaded
 during normal container startup.
 
@@ -134,11 +134,9 @@ Antigravity CLI (`agy`) is installed into `/opt/worker-tools` using Google's
 official installer, which verifies the release against its published checksum.
 It uses the same image-first PATH, so an older home-installed `agy` cannot hide
 the image version. Authentication is performed at runtime and is not baked into
-the image. The interactive `agy` login and Happier's ACP login are separate:
-run `happier agy auth login` as the worker user before starting Antigravity
-sessions in Happier. Its managed ACP server and credentials live in the
-persistent home. Happier 0.2.17 admits Antigravity's negotiated session modes,
-fixing the `Agent-native selection is invalid` launch error from 0.2.16.
+the image. Starting with Happier 0.2.23, Antigravity sessions run on the ACP server built
+into the `agy` CLI using the worker user's `agy` CLI login (single sign-in),
+with credentials and state stored in the persistent home.
 
 `anduin` has passwordless sudo **inside this container**. System packages installed
 at runtime outside the home disappear when the container is replaced; add required

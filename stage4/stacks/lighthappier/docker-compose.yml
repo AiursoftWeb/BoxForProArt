@@ -20,6 +20,7 @@ services:
       - AppSettings__OIDC__ClientId={{LIGHTHAPPIER_CLIENT_ID}}
       - AppSettings__OIDC__ClientSecret={{LIGHTHAPPIER_CLIENT_SECRET}}
       - AppSettings__Local__AllowRegister=false
+      - Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command=Warning
       - Logging__Clickhouse__Enabled=true
       - Logging__Clickhouse__ConnectionString=Host=clickhouse;User=default;Password={{CLICKHOUSE_PASSWORD}};Database=AspNetCoreLogs
       - Logging__Clickhouse__TableName=LightHappierLogs

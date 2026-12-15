@@ -114,6 +114,8 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
       cmake \
       glslc \
       spirv-headers \
+      blueprint-compiler \
+      libtorrent-rasterbar-dev \
       libadwaita-1-dev && \
         ln -sf /usr/bin/python3 /usr/local/bin/python && \
         ln -sf /usr/bin/pip3 /usr/local/bin/pip && \
@@ -183,16 +185,18 @@ RUN dpkg --add-architecture arm64 && \
       libgtk-4-dev:arm64 \
       libnautilus-extension-dev:arm64 \
       libadwaita-1-dev:arm64 \
-      libpcap-dev:arm64 && \
+      libpcap-dev:arm64 \
+      libtorrent-rasterbar-dev:arm64 && \
     rm -rf /var/lib/apt/lists/*
 
-# Rust voice and native Nautilus extension builds need development metadata, not
-# just runtime plugins/GIR. Check each architecture without letting the cross
-# build use host .pc files.
-RUN pkg-config --exists gio-2.0 gstreamer-1.0 gstreamer-app-1.0 gtk4 libnautilus-extension-4 && \
+# Rust voice, native Nautilus extension, and GTK/Blueprint torrent builds need
+# development metadata, not just runtime plugins/GIR. Check each architecture
+# without letting the cross build use host .pc files.
+RUN blueprint-compiler --version && \
+    pkg-config --exists gio-2.0 gstreamer-1.0 gstreamer-app-1.0 gtk4 libadwaita-1 libnautilus-extension-4 libtorrent-rasterbar && \
     PKG_CONFIG_PATH= \
     PKG_CONFIG_LIBDIR=/usr/lib/aarch64-linux-gnu/pkgconfig:/usr/share/pkgconfig \
-    pkg-config --exists gio-2.0 gstreamer-1.0 gstreamer-app-1.0 gtk4 libnautilus-extension-4
+    pkg-config --exists gio-2.0 gstreamer-1.0 gstreamer-app-1.0 gtk4 libadwaita-1 libnautilus-extension-4 libtorrent-rasterbar
 
 # Python packages
 RUN pip install PyYAML

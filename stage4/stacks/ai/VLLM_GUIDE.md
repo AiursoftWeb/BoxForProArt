@@ -119,9 +119,14 @@ was 619 MiB on GPU 0 and 210 MiB on GPU 1; those minima are marked separately
 from the snapshot areas. The [editable SVG](docs/gpu-allocation-2026-11-16.svg)
 and [source values](docs/gpu-allocation-2026-11-16.json) are kept alongside
 this image. Ollama defaults to a 4,096-token
-context for bge-m3 through `OLLAMA_CONTEXT_LENGTH`. This is an input-length
-limit, not a guarantee of lower resident memory. The vLLM image, precision,
-and 16K chat context remain unchanged.
+context for bge-m3 through `OLLAMA_CONTEXT_LENGTH`, while `OLLAMA_NUM_BATCH=2048`
+caps effective single-request non-causal embedding input at 2,048 tokens. This is
+an input-length limit, not a guarantee of lower resident memory; do not raise
+`bge-m3` to 8,192 tokens on GPU 1 without re-measuring cold IndexTTS coexistence
+headroom (210 MiB minimum free). Occasional HTTP 413 responses from embedding
+clients such as DocsViewer, Kanban, or AlertCenter are expected binary-fallback
+probes that halve input length and succeed on the immediate retry. The vLLM image,
+precision, and 16K chat context remain unchanged.
 
 Deploy the AI, ReporterTTS and STT stacks together through the existing Box
 workflow. The normal full `sudo bash deploy.sh` includes all three; an AI-only

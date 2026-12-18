@@ -6,7 +6,7 @@ services:
     environment:
       - HA_URL=http://192.168.50.135:8123
       - HA_TOKEN={{HOME_ASSISTANT_TOKEN}}
-      - OPENAI_BASE_URL=http://lighthappier_app:5000/v1
+      - OPENAI_BASE_URL=https://happier-light.aiursoft.com/v1
       - OPENAI_API_KEY={{LIGHTHAPPIER_OPENAI_API_KEY}}
       - OPENAI_MODEL=default
       - ROOM_NAME=客厅

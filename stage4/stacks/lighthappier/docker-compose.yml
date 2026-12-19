@@ -14,7 +14,6 @@ services:
       - ConnectionStrings__DefaultConnection=Server=db;Database=lighthappier;Uid=lighthappier;Pwd=<lighthappier_password>;
       - Storage__Path=/data/files
       - Happier__ServerUrl=http://happier_relay:3005
-      - Happier__OpenAiApiKey={{LIGHTHAPPIER_OPENAI_API_KEY}}
       - AppSettings__AuthProvider=OIDC
       - AppSettings__PersistsSignIn=true
       - AppSettings__OIDC__Authority=https://auth.aiursoft.com/application/o/lighthappier

@@ -45,6 +45,9 @@ services:
       update_config:
         order: stop-first
         delay: 5s
+        failure_action: rollback
+      rollback_config:
+        order: stop-first
 
   db:
     image: hub.aiursoft.com/mysql:9.7.0

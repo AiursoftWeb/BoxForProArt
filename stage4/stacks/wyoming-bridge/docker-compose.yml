@@ -16,6 +16,8 @@ services:
       - TTS_API_TOKEN={{TTS_ACCESS_TOKEN}}
       - TTS_SPEECH_RATE=1.15
       - TTS_CLEAN_MARKDOWN=true
+      - LOCAL_TTS_THREADS=4
+      - LOCAL_TTS_SPEED=1.08
     ports:
       # LAN-only Wyoming STT+TTS endpoint for Home Assistant (not attached to frp_net).
       - target: 10400
@@ -31,8 +33,8 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: '1.0'
-          memory: 256M
+          cpus: '4.0'
+          memory: 1G
       update_config:
         order: stop-first
         delay: 10s

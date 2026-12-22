@@ -18,6 +18,13 @@ services:
       - TTS_CLEAN_MARKDOWN=true
       - LOCAL_TTS_THREADS=4
       - LOCAL_TTS_SPEED=1.08
+      - EDGE_TTS_ENABLED=true
+      - EDGE_TTS_VOICE_NAME=edge-xiaoyi
+      - EDGE_TTS_MS_VOICE=zh-CN-XiaoyiNeural
+      - EDGE_TTS_RATE=+6%
+      - EDGE_TTS_FIRST_CHUNK_TIMEOUT_SECONDS=4.0
+      - EDGE_TTS_TOTAL_TIMEOUT_SECONDS=10.0
+      - EDGE_TTS_COOLDOWN_SECONDS=14400
     ports:
       # LAN-only Wyoming STT+TTS endpoint for Home Assistant (not attached to frp_net).
       - target: 10400

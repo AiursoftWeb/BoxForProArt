@@ -15,7 +15,7 @@ services:
       - STT_LANGUAGE=zh
       - WYOMING_TTS_HOST=wyoming-bridge_app
       - WYOMING_TTS_PORT=10400
-      - TTS_VOICE=matcha-zh-en
+      - TTS_VOICE=edge-xiaoyi
       - LLM_BASE_URL=http://lighthappier_app:5000/v1
       - LLM_API_KEY={{CICIBOX_LIGHTHAPPIER_API_KEY}}
       - LLM_MODEL=default

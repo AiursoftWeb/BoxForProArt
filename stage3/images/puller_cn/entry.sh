@@ -318,6 +318,7 @@ internal_images=(
     "aiursoft/employeecenter:latest"
     "aiursoft/fmc:latest"
     "aiursoft/folderagent:latest"
+    "aiursoft/kahla:latest"
     "aiursoft/musicexam:latest"
     "aiursoft/shepherd-140fixed:latest"
     "aiursoft/pysyncer:latest"

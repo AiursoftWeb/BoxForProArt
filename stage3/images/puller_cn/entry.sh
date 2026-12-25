@@ -316,6 +316,7 @@ internal_images=(
     "aiursoft/dotnetwatchdog:latest"
     "aiursoft/logwatchdog:latest"
     "aiursoft/employeecenter:latest"
+    "aiursoft/fmc:latest"
     "aiursoft/folderagent:latest"
     "aiursoft/musicexam:latest"
     "aiursoft/shepherd-140fixed:latest"

@@ -8,10 +8,18 @@ low=${LOW_WATERMARK_BYTES:-85899345920}
 request=
 sleep_pid=
 
-for value in "$interval" "$high" "$low"; do
-    case "$value" in
-        ''|*[!0-9]*) echo "Cleaner settings must be nonnegative integers" >&2; exit 1 ;;
+is_uint() {
+    case "${1:-}" in
+        ''|*[!0-9]*) return 1 ;;
+        *) return 0 ;;
     esac
+}
+
+for value in "$interval" "$high" "$low"; do
+    if ! is_uint "$value"; then
+        echo "Cleaner settings must be nonnegative integers" >&2
+        exit 1
+    fi
 done
 if [ "$interval" -eq 0 ] || [ "$low" -ge "$high" ]; then
     echo "Cleaner interval must be positive and low watermark must be below high watermark" >&2
@@ -45,12 +53,28 @@ for slot in "$root"/*; do
 done
 
 used_bytes() {
-    du -s -B1 -- "$root" | cut -f1
+    du_rc=0
+    # Use -l (--count-links) so GNU du does not allocate a huge in-memory inode
+    # hash table when scanning millions of CI build files.
+    du_out=$(du -s -l -B1 -- "$root") || du_rc=$?
+    du_val=${du_out%%[[:space:]]*}
+    if ! is_uint "$du_val"; then
+        echo "ERROR: failed to measure $root usage (du exit=$du_rc, output='$du_val')" >&2
+        return 1
+    fi
+    if [ "$du_rc" -ne 0 ]; then
+        echo "WARNING: du exited with code $du_rc while scanning $root (likely concurrent runner file changes); using reported $du_val bytes" >&2
+    fi
+    printf '%s\n' "$du_val"
 }
 
 while :; do
-    used=$(used_bytes)
-    if [ "$used" -gt "$high" ]; then
+    used=
+    if ! used=$(used_bytes); then
+        echo "WARNING: skipping cleanup cycle because $root usage could not be measured; will retry after ${interval}s" >&2
+        used=
+    fi
+    if [ -n "$used" ] && [ "$used" -gt "$high" ]; then
         echo "Runner data uses $used bytes (limit $high); draining one runner at a time"
         for slot in "$root"/*; do
             [ -f "$slot/.cleanup.ready" ] || continue
@@ -67,18 +91,24 @@ while :; do
                     find "$slot/$kind" -xdev -mindepth 1 -delete || \
                         echo "Some entries in $slot/$kind could not be removed" >&2
                 fi
-                used=$(used_bytes)
-                echo "Runner data now uses $used bytes"
-                [ "$used" -le "$low" ] && break
+                if used=$(used_bytes); then
+                    echo "Runner data now uses $used bytes"
+                    [ "$used" -le "$low" ] && break
+                else
+                    echo "WARNING: could not re-measure $root after clearing $slot/$kind; continuing cleanup" >&2
+                    used=
+                fi
             done
 
             cleanup_request
             request=
             flock -u 8
             exec 8>&-
-            [ "$used" -le "$low" ] && break
+            [ -n "$used" ] && [ "$used" -le "$low" ] && break
         done
-        if [ "$used" -gt "$low" ]; then
+        if [ -z "$used" ]; then
+            echo "WARNING: runner cleanup finished slot pass, but final usage measurement failed" >&2
+        elif [ "$used" -gt "$low" ]; then
             echo "Runner data remains above target ($used bytes); no more managed directories to clean" >&2
         fi
     fi

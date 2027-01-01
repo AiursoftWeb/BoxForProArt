@@ -234,7 +234,7 @@ services:
       resources:
         limits:
           cpus: '0.5'
-          memory: 512M
+          memory: 2G
       update_config:
         order: stop-first
         delay: 60s

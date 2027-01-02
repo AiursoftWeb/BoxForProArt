@@ -44,10 +44,11 @@ log_detail() {
 REGCTL_BIN="${REGCTL_BIN:-/usr/local/bin/regctl}"
 COPY_TIMEOUT_SECONDS="${COPY_TIMEOUT_SECONDS:-14400}"
 MAX_ATTEMPTS="${MAX_ATTEMPTS:-8}"
+TARGET_REQ_CONCURRENT="${TARGET_REQ_CONCURRENT:-2}"
 SYNC_RECORDS_DIR="${SYNC_RECORDS_DIR:-/app/sync_records}"
-for value in "$COPY_TIMEOUT_SECONDS" "$MAX_ATTEMPTS"; do
+for value in "$COPY_TIMEOUT_SECONDS" "$MAX_ATTEMPTS" "$TARGET_REQ_CONCURRENT"; do
     if [[ ! "$value" =~ ^[1-9][0-9]*$ ]]; then
-        log_error "Copy timeout and maximum attempts must be positive integers"
+        log_error "Copy timeout, maximum attempts, and target request concurrency must be positive integers"
         exit 1
     fi
 done
@@ -105,7 +106,8 @@ must_login_local_registry() {
     fi
 
     "$REGCTL_BIN" registry login "${MIRROR_TARGET}" -u "$DOCKERHUB_USERNAME" -p "$DOCKERHUB_PASSWORD" > /dev/null 2>&1
-    log_success "Successfully authenticated to ${MIRROR_TARGET}"
+    "$REGCTL_BIN" registry set "${MIRROR_TARGET}" --req-concurrent "$TARGET_REQ_CONCURRENT" --skip-check
+    log_success "Successfully authenticated to ${MIRROR_TARGET} (reqConcurrent=${TARGET_REQ_CONCURRENT})"
 }
 
 try_docker_login() {

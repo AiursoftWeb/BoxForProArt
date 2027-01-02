@@ -77,14 +77,19 @@ require_non_negative_integer "CHECK_INTERVAL_SECONDS" "$CHECK_INTERVAL_SECONDS"
 
 # Explicit public whitelist of Aiursoft images permitted to be mirrored from
 # hub.aiursoft.com to public Docker Hub (docker.io). Private/internal images
-# (e.g. fmc, musicexam, wechatexam) MUST NEVER be added here.
+# (e.g. rms-scanner, esrpsign, fmc, musicexam, wechatexam, internalimages)
+# MUST NEVER be added here.
 public_aiursoft_images=(
+    "aiursoft/agentbot:latest"
     "aiursoft/aimer-blog:latest"
+    "aiursoft/aiurdrive:latest"
     "aiursoft/alertcenter:latest"
     "aiursoft/anduinoshome:latest"
     "aiursoft/anduinosofflinebundles:latest"
     "aiursoft/apkg:latest"
     "aiursoft/asr-api:latest"
+    "aiursoft/badgeproxy:latest"
+    "aiursoft/charter:latest"
     "aiursoft/chessserver:latest"
     "aiursoft/cloudflare_analytics_collector:latest"
     "aiursoft/corphome:latest"
@@ -98,10 +103,12 @@ public_aiursoft_images=(
     "aiursoft/fissssssh-blog:latest"
     "aiursoft/folderagent:latest"
     "aiursoft/gateway:latest"
+    "aiursoft/gitmirrorserver:latest"
     "aiursoft/howtocookviewer:latest"
     "aiursoft/kahla:latest"
     "aiursoft/kanban:latest"
     "aiursoft/licenseserver:latest"
+    "aiursoft/lighthappier:latest"
     "aiursoft/logwatchdog:latest"
     "aiursoft/manhours:latest"
     "aiursoft/markitdown:latest"
@@ -109,10 +116,15 @@ public_aiursoft_images=(
     "aiursoft/moongladepure:latest"
     "aiursoft/moongladev2:latest"
     "aiursoft/musictools:latest"
+    "aiursoft/nopkg:latest"
+    "aiursoft/nugetninja:latest"
     "aiursoft/nupkg:latest"
     "aiursoft/ollamagateway:latest"
+    "aiursoft/pipelinewatchdog:latest"
     "aiursoft/polls:latest"
     "aiursoft/pysyncer:latest"
+    "aiursoft/rms:latest"
+    "aiursoft/s360:latest"
     "aiursoft/shepherd-140fixed:latest"
     "aiursoft/stathub:latest"
     "aiursoft/static:latest"
@@ -120,6 +132,7 @@ public_aiursoft_images=(
     "aiursoft/template:latest"
     "aiursoft/tracer:latest"
     "aiursoft/translate:latest"
+    "aiursoft/uistack:latest"
     "aiursoft/warp:latest"
     "aiursoft/whisperx:latest"
 )

@@ -45,6 +45,7 @@ MAX_ATTEMPTS="${MAX_ATTEMPTS:-2}"
 RETRY_BASE_SECONDS="${RETRY_BASE_SECONDS:-120}"
 POST_COPY_SETTLE_SECONDS="${POST_COPY_SETTLE_SECONDS:-3}"
 CHECK_INTERVAL_SECONDS="${CHECK_INTERVAL_SECONDS:-0}"
+TARGET_REQ_CONCURRENT="${TARGET_REQ_CONCURRENT:-2}"
 
 mkdir -p "$SYNC_RECORDS_DIR"
 
@@ -74,6 +75,7 @@ require_positive_integer "MAX_ATTEMPTS" "$MAX_ATTEMPTS"
 require_non_negative_integer "RETRY_BASE_SECONDS" "$RETRY_BASE_SECONDS"
 require_non_negative_integer "POST_COPY_SETTLE_SECONDS" "$POST_COPY_SETTLE_SECONDS"
 require_non_negative_integer "CHECK_INTERVAL_SECONDS" "$CHECK_INTERVAL_SECONDS"
+require_positive_integer "TARGET_REQ_CONCURRENT" "$TARGET_REQ_CONCURRENT"
 
 # Explicit public whitelist of Aiursoft images permitted to be mirrored from
 # hub.aiursoft.com to public Docker Hub (docker.io). Private/internal images
@@ -251,7 +253,8 @@ must_login_target_registry() {
     "$REGCTL_BIN" registry login "$MIRROR_TARGET" \
         -u "$PUBLIC_DOCKER_HUB_USERNAME" \
         -p "$PUBLIC_DOCKER_HUB_PASSWORD" > /dev/null 2>&1
-    log_success "Successfully authenticated to ${MIRROR_TARGET}"
+    "$REGCTL_BIN" registry set "$MIRROR_TARGET" --req-concurrent "$TARGET_REQ_CONCURRENT" --skip-check
+    log_success "Successfully authenticated to ${MIRROR_TARGET} (reqConcurrent=${TARGET_REQ_CONCURRENT})"
 }
 
 must_login_source_registry() {

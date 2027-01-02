@@ -46,6 +46,8 @@ RETRY_BASE_SECONDS="${RETRY_BASE_SECONDS:-120}"
 POST_COPY_SETTLE_SECONDS="${POST_COPY_SETTLE_SECONDS:-3}"
 PUBLIC_CHECK_INTERVAL_SECONDS="${PUBLIC_CHECK_INTERVAL_SECONDS:-0}"
 INTERNAL_CHECK_INTERVAL_SECONDS="${INTERNAL_CHECK_INTERVAL_SECONDS:-0}"
+TARGET_REQ_CONCURRENT="${TARGET_REQ_CONCURRENT:-1}"
+TARGET_REQ_PER_SEC="${TARGET_REQ_PER_SEC:-}"
 
 mkdir -p "$SYNC_RECORDS_DIR"
 
@@ -76,6 +78,10 @@ require_non_negative_integer "RETRY_BASE_SECONDS" "$RETRY_BASE_SECONDS"
 require_non_negative_integer "POST_COPY_SETTLE_SECONDS" "$POST_COPY_SETTLE_SECONDS"
 require_non_negative_integer "PUBLIC_CHECK_INTERVAL_SECONDS" "$PUBLIC_CHECK_INTERVAL_SECONDS"
 require_non_negative_integer "INTERNAL_CHECK_INTERVAL_SECONDS" "$INTERNAL_CHECK_INTERVAL_SECONDS"
+require_positive_integer "TARGET_REQ_CONCURRENT" "$TARGET_REQ_CONCURRENT"
+if [ -n "$TARGET_REQ_PER_SEC" ]; then
+    require_positive_integer "TARGET_REQ_PER_SEC" "$TARGET_REQ_PER_SEC"
+fi
 
 normalise_image() {
     local image="$1"
@@ -170,7 +176,12 @@ must_login_target_registry() {
     "$REGCTL_BIN" registry login "$MIRROR_TARGET" \
         -u "$CN_DOCKER_USERNAME" \
         -p "$CN_DOCKER_PASSWORD" > /dev/null 2>&1
-    log_success "Successfully authenticated to ${MIRROR_TARGET}"
+    local registry_set_args=(registry set "$MIRROR_TARGET" --req-concurrent "$TARGET_REQ_CONCURRENT" --skip-check)
+    if [ -n "$TARGET_REQ_PER_SEC" ]; then
+        registry_set_args+=(--req-per-sec "$TARGET_REQ_PER_SEC")
+    fi
+    "$REGCTL_BIN" "${registry_set_args[@]}"
+    log_success "Successfully authenticated to ${MIRROR_TARGET} (reqConcurrent=${TARGET_REQ_CONCURRENT}${TARGET_REQ_PER_SEC:+, reqPerSec=${TARGET_REQ_PER_SEC}})"
 }
 
 must_login_source_registry() {

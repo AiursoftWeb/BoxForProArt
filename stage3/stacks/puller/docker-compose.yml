@@ -10,6 +10,7 @@ services:
       - DOCKERHUB_USERNAME={{DOCKERHUB_USERNAME}}
       - DOCKERHUB_PASSWORD={{DOCKERHUB_PASSWORD}}
       - SKIP_IF_SYNCED_HOURS=0
+      - TARGET_REQ_CONCURRENT=2
     volumes:
       - sync_records:/app/sync_records
       - run_logs:/app/run_logs
@@ -39,6 +40,7 @@ services:
       - MAX_ATTEMPTS=2
       # Cron controls Wave A/B cadence (04:15 / 22:00 UTC); digest check skips unchanged images.
       - CHECK_INTERVAL_SECONDS=0
+      - TARGET_REQ_CONCURRENT=2
     volumes:
       - sync_records_dockerhub:/app/sync_records
       - run_logs_dockerhub:/app/run_logs
@@ -69,6 +71,7 @@ services:
       # Cron controls Wave A/B cadence (04:45 / 22:30 UTC); digest check skips unchanged images.
       - PUBLIC_CHECK_INTERVAL_SECONDS=0
       - INTERNAL_CHECK_INTERVAL_SECONDS=0
+      - TARGET_REQ_CONCURRENT=1
     volumes:
       - sync_records_cn:/app/sync_records
       - run_logs_cn:/app/run_logs

@@ -9,12 +9,42 @@ services:
       - DOCKER_PASSWORD={{PUBLIC_DOCKER_HUB_PASSWORD}}
       - DOCKERHUB_USERNAME={{DOCKERHUB_USERNAME}}
       - DOCKERHUB_PASSWORD={{DOCKERHUB_PASSWORD}}
+      - SKIP_IF_SYNCED_HOURS=0
     volumes:
       - sync_records:/app/sync_records
       - run_logs:/app/run_logs
     networks:
       - proxy_app
     stop_grace_period: 20s
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
+      update_config:
+        order: start-first
+        delay: 5s
+
+  downloader_dockerhub:
+    image: localhost:8080/box_starting/local_puller_dockerhub
+    environment:
+      - FROM_REGISTRY=hub.aiursoft.com
+      - MIRROR_TARGET=docker.io
+      - DOCKER_USERNAME={{DOCKERHUB_USERNAME}}
+      - DOCKER_PASSWORD={{DOCKERHUB_PASSWORD}}
+      - PUBLIC_DOCKER_HUB_USERNAME={{PUBLIC_DOCKER_HUB_USERNAME}}
+      - PUBLIC_DOCKER_HUB_PASSWORD={{PUBLIC_DOCKER_HUB_PASSWORD}}
+      - COPY_TIMEOUT_SECONDS=14400
+      - MAX_ATTEMPTS=2
+      # Cron controls Wave A/B cadence (04:15 / 22:00 UTC); digest check skips unchanged images.
+      - CHECK_INTERVAL_SECONDS=0
+    volumes:
+      - sync_records_dockerhub:/app/sync_records
+      - run_logs_dockerhub:/app/run_logs
+    networks:
+      - proxy_app
+    stop_grace_period: 90s
     deploy:
       replicas: 1
       resources:
@@ -36,9 +66,9 @@ services:
       - CN_DOCKER_PASSWORD={{CN_DOCKER_PASSWORD}}
       - COPY_TIMEOUT_SECONDS=14400
       - MAX_ATTEMPTS=2
-      # Cron runs every 8h; 7.5h avoids boundary skips caused by run duration.
-      - PUBLIC_CHECK_INTERVAL_SECONDS=27000
-      - INTERNAL_CHECK_INTERVAL_SECONDS=27000
+      # Cron controls Wave A/B cadence (04:45 / 22:30 UTC); digest check skips unchanged images.
+      - PUBLIC_CHECK_INTERVAL_SECONDS=0
+      - INTERNAL_CHECK_INTERVAL_SECONDS=0
     volumes:
       - sync_records_cn:/app/sync_records
       - run_logs_cn:/app/run_logs
@@ -66,6 +96,12 @@ volumes:
       type: none
       o: bind
       device: /swarm-vol/ssd/puller-data/sync_records
+  sync_records_dockerhub:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /swarm-vol/ssd/puller-data/sync_records_dockerhub
   sync_records_cn:
     driver: local
     driver_opts:
@@ -78,6 +114,12 @@ volumes:
       type: none
       o: bind
       device: /swarm-vol/ssd/puller-data/run_logs
+  run_logs_dockerhub:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /swarm-vol/ssd/puller-data/run_logs_dockerhub
   run_logs_cn:
     driver: local
     driver_opts:

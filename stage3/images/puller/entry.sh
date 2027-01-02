@@ -105,7 +105,7 @@ must_login_local_registry() {
         exit 1
     fi
 
-    "$REGCTL_BIN" registry login "${MIRROR_TARGET}" -u "$DOCKERHUB_USERNAME" -p "$DOCKERHUB_PASSWORD" > /dev/null 2>&1
+    printf '%s\n' "$DOCKERHUB_PASSWORD" | "$REGCTL_BIN" registry login "${MIRROR_TARGET}" -u "$DOCKERHUB_USERNAME" --pass-stdin > /dev/null 2>&1
     "$REGCTL_BIN" registry set "${MIRROR_TARGET}" --req-concurrent "$TARGET_REQ_CONCURRENT" --skip-check
     log_success "Successfully authenticated to ${MIRROR_TARGET} (reqConcurrent=${TARGET_REQ_CONCURRENT})"
 }
@@ -125,10 +125,10 @@ try_docker_login() {
 
     log_detail "Username: ${DOCKER_USERNAME}"
     if [[ -n "$FROM_REGISTRY" ]]; then
-        "$REGCTL_BIN" registry login "${FROM_REGISTRY}" -u "$DOCKER_USERNAME" -p "$DOCKER_PASSWORD" > /dev/null 2>&1
+        printf '%s\n' "$DOCKER_PASSWORD" | "$REGCTL_BIN" registry login "${FROM_REGISTRY}" -u "$DOCKER_USERNAME" --pass-stdin > /dev/null 2>&1
         log_success "Successfully authenticated to ${FROM_REGISTRY}"
     else
-        "$REGCTL_BIN" registry login "docker.io" -u "$DOCKER_USERNAME" -p "$DOCKER_PASSWORD" > /dev/null 2>&1
+        printf '%s\n' "$DOCKER_PASSWORD" | "$REGCTL_BIN" registry login "docker.io" -u "$DOCKER_USERNAME" --pass-stdin > /dev/null 2>&1
         log_success "Successfully authenticated to Docker Hub"
     fi
 }

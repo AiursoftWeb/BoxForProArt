@@ -173,9 +173,9 @@ must_login_target_registry() {
         exit 1
     fi
 
-    "$REGCTL_BIN" registry login "$MIRROR_TARGET" \
+    printf '%s\n' "$CN_DOCKER_PASSWORD" | "$REGCTL_BIN" registry login "$MIRROR_TARGET" \
         -u "$CN_DOCKER_USERNAME" \
-        -p "$CN_DOCKER_PASSWORD" > /dev/null 2>&1
+        --pass-stdin > /dev/null 2>&1
     local registry_set_args=(registry set "$MIRROR_TARGET" --req-concurrent "$TARGET_REQ_CONCURRENT" --skip-check)
     if [ -n "$TARGET_REQ_PER_SEC" ]; then
         registry_set_args+=(--req-per-sec "$TARGET_REQ_PER_SEC")
@@ -198,9 +198,9 @@ must_login_source_registry() {
         exit 1
     fi
 
-    "$REGCTL_BIN" registry login "$FROM_REGISTRY" \
+    printf '%s\n' "$DOCKER_PASSWORD" | "$REGCTL_BIN" registry login "$FROM_REGISTRY" \
         -u "$DOCKER_USERNAME" \
-        -p "$DOCKER_PASSWORD" > /dev/null 2>&1
+        --pass-stdin > /dev/null 2>&1
     log_success "Successfully authenticated to ${FROM_REGISTRY}"
 }
 

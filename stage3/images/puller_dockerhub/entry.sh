@@ -250,9 +250,9 @@ must_login_target_registry() {
         exit 1
     fi
 
-    "$REGCTL_BIN" registry login "$MIRROR_TARGET" \
+    printf '%s\n' "$PUBLIC_DOCKER_HUB_PASSWORD" | "$REGCTL_BIN" registry login "$MIRROR_TARGET" \
         -u "$PUBLIC_DOCKER_HUB_USERNAME" \
-        -p "$PUBLIC_DOCKER_HUB_PASSWORD" > /dev/null 2>&1
+        --pass-stdin > /dev/null 2>&1
     "$REGCTL_BIN" registry set "$MIRROR_TARGET" --req-concurrent "$TARGET_REQ_CONCURRENT" --skip-check
     log_success "Successfully authenticated to ${MIRROR_TARGET} (reqConcurrent=${TARGET_REQ_CONCURRENT})"
 }
@@ -271,9 +271,9 @@ must_login_source_registry() {
         exit 1
     fi
 
-    "$REGCTL_BIN" registry login "$FROM_REGISTRY" \
+    printf '%s\n' "$DOCKER_PASSWORD" | "$REGCTL_BIN" registry login "$FROM_REGISTRY" \
         -u "$DOCKER_USERNAME" \
-        -p "$DOCKER_PASSWORD" > /dev/null 2>&1
+        --pass-stdin > /dev/null 2>&1
     log_success "Successfully authenticated to ${FROM_REGISTRY}"
 }
 

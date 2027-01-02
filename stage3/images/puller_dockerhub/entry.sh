@@ -77,7 +77,7 @@ require_non_negative_integer "CHECK_INTERVAL_SECONDS" "$CHECK_INTERVAL_SECONDS"
 
 # Explicit public whitelist of Aiursoft images permitted to be mirrored from
 # hub.aiursoft.com to public Docker Hub (docker.io). Private/internal images
-# (e.g. charter, rms-scanner, esrpsign, fmc, musicexam, wechatexam,
+# (e.g. charter, rms, rms-scanner, esrpsign, fmc, musicexam, wechatexam,
 # internalimages) MUST NEVER be added here.
 public_aiursoft_images=(
     "aiursoft/agentbot:latest"
@@ -122,7 +122,6 @@ public_aiursoft_images=(
     "aiursoft/pipelinewatchdog:latest"
     "aiursoft/polls:latest"
     "aiursoft/pysyncer:latest"
-    "aiursoft/rms:latest"
     "aiursoft/s360:latest"
     "aiursoft/shepherd-140fixed:latest"
     "aiursoft/stathub:latest"

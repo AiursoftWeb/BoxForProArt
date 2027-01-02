@@ -804,6 +804,9 @@ stage3() {
     print_ok "Building local puller_cn..."
     sudo docker build ./stage3/images/puller_cn -t localhost:8080/box_starting/local_puller_cn:latest
     sudo docker push localhost:8080/box_starting/local_puller_cn:latest
+    print_ok "Building local puller_dockerhub..."
+    sudo docker build ./stage3/images/puller_dockerhub -t localhost:8080/box_starting/local_puller_dockerhub:latest
+    sudo docker push localhost:8080/box_starting/local_puller_dockerhub:latest
 
     print_ok "Building local aptmirror..."
     sudo docker build ./stage3/images/aptmirror -t localhost:8080/box_starting/local_aptmirror:latest
@@ -816,6 +819,7 @@ stage3() {
     print_ok "Starting Zot, Puller, ppamirror..."
     wait_for_zot_oidc /swarm-vol/ssd/zot-data/config/config.json
     deploy_stack stage3/stacks/zot/docker-compose.yml zot always
+    sudo mkdir -p /swarm-vol/ssd/puller-data/sync_records_dockerhub /swarm-vol/ssd/puller-data/run_logs_dockerhub
     deploy_stack stage3/stacks/puller/docker-compose.yml puller always
     deploy_stack stage3/stacks/aptmirror/docker-compose.yml aptmirror always
     deploy_stack stage3/stacks/ppamirror/docker-compose.yml ppamirror always

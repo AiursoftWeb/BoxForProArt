@@ -35,6 +35,9 @@ RUN chmod +x /app/entry.sh /app/start.sh /app/force-update.sh && \
         echo "LC_ALL=C.UTF-8"; \
         echo "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"; \
     } >> /etc/environment && \
-    (crontab -l 2>/dev/null || true; echo "20 */8 * * * . /etc/environment; /app/start.sh > /proc/1/fd/1 2>/proc/1/fd/2") | crontab -
+    { \
+        echo "45 4 * * * . /etc/environment; /app/start.sh > /proc/1/fd/1 2>/proc/1/fd/2"; \
+        echo "30 22 * * * . /etc/environment; /app/start.sh > /proc/1/fd/1 2>/proc/1/fd/2"; \
+    } | crontab -
 
 ENTRYPOINT ["tini", "--", "sh", "-c", "printenv | grep -v ' ' > /etc/environment && exec cron -f -L 15"]
